@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Based Phishing Email Detection System — Dual-Model Email Security</title>
+  <meta
+    name="description"
+    content="Offline enterprise-grade email security analysis combining SpamAssassin and MeAJOR TF-IDF + Logistic Regression classifiers with sender, brand impersonation, and URL heuristics."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Unified Monochrome Outlined Icon Sprite (24x24, 1.75px stroke, Material Outlined inspired) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z" />
+        <path d="M9.5 12.2l1.8 1.8 3.6-3.8" />
+      </symbol>
+      <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </symbol>
+      <symbol id="icon-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="7" width="10" height="10" rx="2" />
+        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+        <path d="M10.5 12h3M12 10.5v3" />
+      </symbol>
+      <symbol id="icon-ml" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 3 3 8 12 13 21 8 12 3" />
+        <polyline points="3 12.5 12 17.5 21 12.5" />
+        <polyline points="3 17 12 22 21 17" />
+      </symbol>
+      <symbol id="icon-phishing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l8 3.5v4.8c0 4.6-3.2 8.2-8 9.7-4.8-1.5-8-5.1-8-9.7V6.5L12 3z" />
+        <path d="M12 8.5v4.5" />
+        <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="icon-url" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.2" />
+        <path d="M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07l1.4-1.4" />
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.8-3.8" />
+      </symbol>
+      <symbol id="icon-security" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+      </symbol>
+      <symbol id="icon-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="8" height="8" rx="1.5" />
+        <rect x="13" y="3" width="8" height="5" rx="1.5" />
+        <rect x="13" y="10" width="8" height="11" rx="1.5" />
+        <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      </symbol>
+      <symbol id="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <polyline points="7 10 10 12.5 7 15" />
+        <line x1="12.5" y1="15" x2="17" y2="15" />
+      </symbol>
+      <symbol id="icon-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3h9l4 4v14H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+        <polyline points="15 3 15 7 19 7" />
+        <line x1="9" y1="12" x2="15" y2="12" />
+        <line x1="9" y1="16" x2="15" y2="16" />
+      </symbol>
+      <symbol id="icon-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 19c-4.5 1.4-4.5-2.3-6.3-2.9m12.6 5.8v-3.5a3 3 0 0 0-.85-2.35c2.8-.3 5.75-1.4 5.75-6.25a4.9 4.9 0 0 0-1.3-3.4 4.5 4.5 0 0 0-.12-3.35s-1.08-.35-3.53 1.3a12.2 12.2 0 0 0-6.4 0C6.7 2.65 5.62 3 5.62 3a4.5 4.5 0 0 0-.12 3.35 4.9 4.9 0 0 0-1.3 3.4c0 4.85 2.95 5.95 5.75 6.25a3 3 0 0 0-.85 2.35v3.5" />
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <circle cx="9" cy="7" r="2" fill="#080D0B" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+        <circle cx="15" cy="17" r="2" fill="#080D0B" />
+      </symbol>
+      <symbol id="icon-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" />
+        <path d="M14 10h5a1 1 0 0 1 1 1v10" />
+        <path d="M2 21h20" />
+        <path d="M8 8h2M8 12h2M8 16h2M17 14h.01M17 17h.01" />
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </symbol>
+      <symbol id="icon-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="19" x2="12" y2="5" />
+        <polyline points="6 11 12 5 18 11" />
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12" />
+        <polyline points="13 6 19 12 13 18" />
+      </symbol>
+      <symbol id="icon-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="20" y1="20" x2="16.2" y2="16.2" />
+        <line x1="11" y1="8" x2="11" y2="14" />
+        <line x1="8" y1="11" x2="14" y2="11" />
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="5 12.5 10 17.5 19 7.5" />
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 4h6v6" />
+        <line x1="10" y1="14" x2="20" y2="4" />
+        <path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="AI Phishing Detection Home">
+        <span class="brand-mark">
+          <svg class="icon icon-accent" aria-hidden="true"><use href="#icon-shield" /></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">AI Phishing Detection</span>
+          <span class="brand-sub">Dual-Model Email Security</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#overview" class="nav-link" data-section="overview">Overview</a>
+        <a href="#features" class="nav-link" data-section="features">Features</a>
+        <a href="#workflow" class="nav-link" data-section="workflow">Workflow</a>
+        <a href="#architecture" class="nav-link" data-section="architecture">Architecture</a>
+        <a href="#screenshots" class="nav-link" data-section="screenshots">Dashboard</a>
+        <a href="#performance" class="nav-link" data-section="performance">Metrics</a>
+        <a href="#documentation" class="nav-link" data-section="documentation">Docs</a>
+        <span class="nav-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <div class="nav-actions">
+        <a
+          href="https://github.com/devinkumar2007-create/ai-phishing-email-detection"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#icon-github" /></svg>
+          <span>GitHub</span>
+        </a>
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-open"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#icon-menu" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-In Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside
+    class="mobile-drawer"
+    id="mobile-drawer"
+    aria-label="Mobile navigation"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <span class="brand-name">Navigation</span>
+      <button
+        type="button"
+        class="icon-btn"
+        id="mobile-menu-close"
+        aria-label="Close navigation menu"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+      </button>
+    </div>
+    <nav class="drawer-links">
+      <a href="#overview" class="drawer-link">Overview</a>
+      <a href="#features" class="drawer-link">Features</a>
+      <a href="#workflow" class="drawer-link">How It Works</a>
+      <a href="#architecture" class="drawer-link">Architecture</a>
+      <a href="#screenshots" class="drawer-link">Dashboard Gallery</a>
+      <a href="#performance" class="drawer-link">Model Metrics</a>
+      <a href="#tech-stack" class="drawer-link">Tech Stack</a>
+      <a href="#documentation" class="drawer-link">Documentation</a>
+    </nav>
+    <div class="drawer-footer">
+      <a
+        href="https://github.com/devinkumar2007-create/ai-phishing-email-detection"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-full"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#icon-github" /></svg>
+        <span>View Repository</span>
+      </a>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Offline Dual-Model Security Engine &middot; MIT Licensed</span>
+          </div>
+          <h1>
+            Transparent Email Threat Analysis Without Black-Box Scoring.
+          </h1>
+          <p class="hero-lead">
+            An offline Python cybersecurity platform combining two independent TF-IDF + Logistic
+            Regression classifiers (<strong>SpamAssassin</strong> and <strong>MeAJOR</strong>)
+            with deterministic sender, brand impersonation, and URL heuristics across a CLI and
+            Streamlit dashboard.
+          </p>
+
+          <div class="hero-cta-group">
+            <a
+              href="https://github.com/devinkumar2007-create/ai-phishing-email-detection"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-github" /></svg>
+              <span>Explore on GitHub</span>
+            </a>
+            <a href="#screenshots" class="btn btn-secondary">
+              <svg class="icon" aria-hidden="true"><use href="#icon-dashboard" /></svg>
+              <span>Inspect Dashboard</span>
+            </a>
+            <a href="#documentation" class="btn btn-ghost">
+              <svg class="icon" aria-hidden="true"><use href="#icon-terminal" /></svg>
+              <span>Quickstart CLI</span>
+            </a>
+          </div>
+
+          <dl class="hero-kpis" aria-label="Verified project metrics">
+            <div class="kpi-item">
+              <dt>Audited Corpus</dt>
+              <dd class="mono">104,529</dd>
+              <span class="kpi-note">MeAJOR TREC5/6/7 emails</span>
+            </div>
+            <div class="kpi-item">
+              <dt>Unseen TREC7 PR-AUC</dt>
+              <dd class="mono">0.9384</dd>
+              <span class="kpi-note">Locked threshold 0.6353</span>
+            </div>
+            <div class="kpi-item">
+              <dt>Regression Suite</dt>
+              <dd class="mono">24 / 24</dd>
+              <span class="kpi-note">Offline pytest passing</span>
+            </div>
+            <div class="kpi-item">
+              <dt>Network Calls</dt>
+              <dd class="mono">0</dd>
+              <span class="kpi-note">Static URL inspection</span>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="window-frame">
+            <div class="window-bar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="window-title mono">streamlit run app/app.py &mdash; localhost:8501</span>
+              <button
+                type="button"
+                class="window-zoom-btn"
+                data-lightbox-index="0"
+                aria-label="Enlarge dashboard overview screenshot"
+              >
+                <svg class="icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="window-media-btn"
+              data-lightbox-index="0"
+              aria-label="Open full-size dashboard overview screenshot"
+            >
+              <img
+                src="screenshots/dashboard_overview.png"
+                alt="Streamlit dashboard landing view displaying Model 1 SpamAssassin metrics, Model 2 MeAJOR TREC7 metrics, and email input fields"
+                loading="eager"
+              />
+            </button>
+          </div>
+          <p class="visual-caption">
+            Actual local Streamlit dashboard running Model 1 (SpamAssassin), Model 2 (MeAJOR),
+            and heuristic security checks side by side.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Overview -->
+    <section class="section section-alt" id="overview">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Product Overview</span>
+          <h2>Three Independent Signals. Zero Blended Scores.</h2>
+          <p>
+            Combining uncalibrated outputs from different datasets into a single percentage creates
+            false confidence. This architecture isolates every detector so analysts can audit each
+            classification and rule trigger transparently.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="card pillar-card">
+            <div class="card-top">
+              <span class="icon-badge">
+                <svg class="icon" aria-hidden="true"><use href="#icon-mail" /></svg>
+              </span>
+              <span class="pill">Model 1</span>
+            </div>
+            <h3>SpamAssassin Classifier</h3>
+            <p>
+              TF-IDF + Logistic Regression pipeline trained on 3,000 parsed Apache SpamAssassin
+              emails (2,500 legitimate, 500 spam) with stop-word removal disabled to preserve
+              negation cues.
+            </p>
+            <ul class="detail-list">
+              <li>Artifact: <code>models/best_model.joblib</code></li>
+              <li>Output: Legitimate-like vs. Spam-like + raw score</li>
+              <li>Held-out F1: <strong class="mono">0.9744</strong> (0 false positives)</li>
+            </ul>
+          </article>
+
+          <article class="card pillar-card card-featured">
+            <div class="card-top">
+              <span class="icon-badge icon-badge-accent">
+                <svg class="icon icon-accent" aria-hidden="true"><use href="#icon-ai" /></svg>
+              </span>
+              <span class="pill pill-accent">Model 2</span>
+            </div>
+            <h3>MeAJOR Phishing/Malicious Detector</h3>
+            <p>
+              Trained strictly on TREC5 (46,640 rows), threshold-tuned on TREC6 (0.6353), and
+              evaluated once on unseen TREC7 (43,204 rows) using shared placeholder-aware
+              normalization on subject and body only.
+            </p>
+            <ul class="detail-list">
+              <li>Module: <code>src/phishing_inference.py</code></li>
+              <li>Output: Benign vs. Phishing / Malicious + uncalibrated score</li>
+              <li>Unseen TREC7 F1: <strong class="mono">0.8330</strong> &middot; PR-AUC <strong class="mono">0.9384</strong></li>
+            </ul>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-top">
+              <span class="icon-badge">
+                <svg class="icon" aria-hidden="true"><use href="#icon-security" /></svg>
+              </span>
+              <span class="pill">Heuristics</span>
+            </div>
+            <h3>Offline Security Analyzer</h3>
+            <p>
+              Deterministic rule engine examining sender RFC 2822 headers, brand impersonation
+              against configurable allowlists, and structural URL red flags without making any
+              network requests.
+            </p>
+            <ul class="detail-list">
+              <li>Modules: <code>security_analyzer.py</code> &amp; <code>brand_detector.py</code></li>
+              <li>Config: <code>data/config/trusted_brands.json</code></li>
+              <li>Checks: IP hosts, shorteners, Punycode, HTTP, keywords</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="callout-bar" role="note">
+          <svg class="icon icon-accent" aria-hidden="true"><use href="#icon-phishing" /></svg>
+          <p>
+            <strong>Honest Evaluation Scope:</strong> The published MeAJOR corpus contains
+            historical TREC 2005&ndash;2007 corpora (<code>trec5</code>, <code>trec6</code>,
+            <code>trec7</code>) that include general spam and scam messages alongside phishing.
+            Model 2 is explicitly labeled a <em>phishing/malicious-email detector</em>, and its
+            score is an uncalibrated classifier output &mdash; never a calibrated real-world
+            probability.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Grid -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Core Capabilities</span>
+          <h2>Engineered for Auditability and Defensive Rigor</h2>
+          <p>
+            Every component is modular, offline-capable, and verified by deterministic unit and
+            integration tests.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card feature-card">
+            <span class="icon-badge">
+              <svg class="icon" aria-hidden="true"><use href="#icon-ml" /></svg>
+            </span>
+            <h3>Source-Disjoint Data Governance</h3>
+            <p>
+              Zero source overlap and zero content-hash overlap across TREC5 train, TREC6
+              validation, and TREC7 test, audited with character n-gram cosine similarity
+              (threshold 0.85).
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="icon-badge">
+              <svg class="icon" aria-hidden="true"><use href="#icon-settings" /></svg>
+            </span>
+            <h3>Placeholder-Aware Normalization</h3>
+            <p>
+              Reuses <code>normalize_email_text(subject, body)</code> identically across training
+              and inference, stripping MeAJOR PII/emoji tags while mapping live links to
+              <code>URLTOKEN</code>.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="icon-badge">
+              <svg class="icon" aria-hidden="true"><use href="#icon-building" /></svg>
+            </span>
+            <h3>Brand Impersonation Detection</h3>
+            <p>
+              Matches sender display names against configurable brand aliases and enforces strict
+              domain/subdomain allowlist checks to reject lookalikes such as
+              <code>onlinesbi.sbi.fake-example.com</code>.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="icon-badge">
+              <svg class="icon" aria-hidden="true"><use href="#icon-url" /></svg>
+            </span>
+            <h3>Static Offline URL Inspection</h3>
+            <p>
+              Flags raw IP hosts, known URL shorteners, Punycode domains (<code>xn--</code>),
+              credential keywords, unencrypted HTTP, long query strings, and <code>@</code>
+              obfuscation without opening links.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="icon-badge">
+              <svg class="icon" aria-hidden="true"><use href="#icon-user" /></svg>
+            </span>
+            <h3>Sender Header Verification</h3>
+            <p>
+              Parses display names and addresses via <code>email.utils.parseaddr</code> to spot
+              malformed headers, Punycode sender domains, mismatched embedded emails, and
+              official-sounding names on free webmail.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="icon-badge">
+              <svg class="icon" aria-hidden="true"><use href="#icon-terminal" /></svg>
+            </span>
+            <h3>Fault-Isolated CLI &amp; Dashboard</h3>
+            <p>
+              Run interactive terminal triage via <code>src/analyze_email.py</code> or explore
+              results and session scan history in <code>app/app.py</code> &mdash; a missing model
+              never crashes other sections.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How-It-Works Workflow -->
+    <section class="section section-alt" id="workflow">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Analysis Workflow</span>
+          <h2>From Raw Email to Explainable Security Triage</h2>
+          <p>
+            Each email passes through four structured stages locally on your workstation.
+          </p>
+        </div>
+
+        <ol class="workflow-steps">
+          <li class="card step-card">
+            <div class="step-meta">
+              <span class="step-num mono">01</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-mail" /></svg>
+            </div>
+            <h3>Structured Input</h3>
+            <p>
+              Provide email <code>subject</code>, <code>sender</code>, and <code>body</code> in
+              the CLI or Streamlit interface. Empty or placeholder-only inputs short-circuit safely.
+            </p>
+          </li>
+
+          <li class="card step-card">
+            <div class="step-meta">
+              <span class="step-num mono">02</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-ai" /></svg>
+            </div>
+            <h3>Dual ML Inference</h3>
+            <p>
+              Model 1 evaluates SpamAssassin TF-IDF features while Model 2 normalizes subject and
+              body and applies its locked TREC6 decision threshold (<code>0.6353</code>).
+            </p>
+          </li>
+
+          <li class="card step-card">
+            <div class="step-meta">
+              <span class="step-num mono">03</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-search" /></svg>
+            </div>
+            <h3>Static Heuristic Scan</h3>
+            <p>
+              Sender headers, configured brand allowlists, and extracted URL strings are inspected
+              deterministically with zero DNS queries or HTTP requests.
+            </p>
+          </li>
+
+          <li class="card step-card">
+            <div class="step-meta">
+              <span class="step-num mono">04</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-dashboard" /></svg>
+            </div>
+            <h3>Independent Reporting</h3>
+            <p>
+              Results render in three separate sections with matched text terms, warning counts,
+              uncalibrated score disclaimers, and session scan history tracking.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Interactive & Editable Architecture Diagram -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">System Architecture</span>
+          <h2>Interactive Pipeline &amp; Editable Blueprint</h2>
+          <p>
+            Select any component to inspect its real module path and data contract, or switch to
+            the editable Mermaid blueprint to adapt the architecture for your own documentation.
+          </p>
+        </div>
+
+        <div class="arch-toolbar">
+          <div class="segmented" role="tablist" aria-label="Architecture view mode">
+            <button
+              type="button"
+              class="seg-btn is-active"
+              role="tab"
+              aria-selected="true"
+              data-arch-view="diagram"
+            >
+              Interactive Diagram
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              role="tab"
+              aria-selected="false"
+              data-arch-view="editor"
+            >
+              Editable Mermaid Source
+            </button>
+          </div>
+          <span class="arch-hint">Click any node below to inspect implementation details</span>
+        </div>
+
+        <!-- Interactive SVG Diagram View -->
+        <div class="arch-panel" id="arch-diagram-view">
+          <div class="arch-canvas card">
+            <svg
+              class="arch-svg"
+              viewBox="0 0 920 390"
+              role="img"
+              aria-label="Interactive architecture diagram showing email input flowing into Model 1 SpamAssassin, Model 2 MeAJOR, and the Heuristic Security Analyzer before rendering in the CLI and Streamlit UI"
+            >
+              <!-- Subtle Animated Flow Lines -->
+              <g class="flow-lines">
+                <path class="flow-line" d="M 190 195 C 235 195, 240 75, 290 75" />
+                <path class="flow-line flow-line-accent" d="M 190 195 L 290 195" />
+                <path class="flow-line" d="M 190 195 C 235 195, 240 315, 290 315" />
+
+                <path class="flow-line" d="M 480 75 C 525 75, 525 75, 560 75" />
+                <path class="flow-line flow-line-accent" d="M 480 195 L 560 195" />
+                <path class="flow-line" d="M 480 315 L 560 315" />
+
+                <path class="flow-line" d="M 730 75 C 765 75, 765 165, 790 180" />
+                <path class="flow-line flow-line-accent" d="M 730 195 L 790 195" />
+                <path class="flow-line" d="M 730 315 C 765 315, 765 225, 790 210" />
+              </g>
+
+              <!-- Node: Input -->
+              <g class="arch-node" tabindex="0" role="button" data-node="input" aria-label="Inspect Email Input node">
+                <rect x="20" y="150" width="170" height="90" rx="10" />
+                <text x="105" y="182" class="node-kicker">INGESTION</text>
+                <text x="105" y="204" class="node-title">Email Input</text>
+                <text x="105" y="224" class="node-sub">Subject &middot; Sender &middot; Body</text>
+              </g>
+
+              <!-- Lane 1: Model 1 -->
+              <g class="arch-node" tabindex="0" role="button" data-node="model1" aria-label="Inspect Model 1 SpamAssassin node">
+                <rect x="290" y="35" width="190" height="80" rx="10" />
+                <text x="385" y="61" class="node-kicker">MODEL 1</text>
+                <text x="385" y="82" class="node-title">SpamAssassin</text>
+                <text x="385" y="101" class="node-sub">TF-IDF + Logistic Reg.</text>
+              </g>
+              <g class="arch-node" tabindex="0" role="button" data-node="out1" aria-label="Inspect Model 1 Output node">
+                <rect x="560" y="35" width="170" height="80" rx="10" />
+                <text x="645" y="61" class="node-kicker">SECTION 1</text>
+                <text x="645" y="82" class="node-title">Spam Signal</text>
+                <text x="645" y="101" class="node-sub">Label + Raw Score</text>
+              </g>
+
+              <!-- Lane 2: Model 2 -->
+              <g class="arch-node is-selected" tabindex="0" role="button" data-node="model2" aria-label="Inspect Model 2 MeAJOR node">
+                <rect x="290" y="150" width="190" height="90" rx="10" />
+                <text x="385" y="177" class="node-kicker node-kicker-accent">MODEL 2</text>
+                <text x="385" y="199" class="node-title">MeAJOR Detector</text>
+                <text x="385" y="219" class="node-sub">normalize_email_text()</text>
+              </g>
+              <g class="arch-node" tabindex="0" role="button" data-node="out2" aria-label="Inspect Model 2 Output node">
+                <rect x="560" y="150" width="170" height="90" rx="10" />
+                <text x="645" y="177" class="node-kicker node-kicker-accent">SECTION 2</text>
+                <text x="645" y="199" class="node-title">Phishing / Malicious</text>
+                <text x="645" y="219" class="node-sub">Score vs. 0.6353</text>
+              </g>
+
+              <!-- Lane 3: Heuristics -->
+              <g class="arch-node" tabindex="0" role="button" data-node="security" aria-label="Inspect Heuristic Security Analyzer node">
+                <rect x="290" y="275" width="190" height="80" rx="10" />
+                <text x="385" y="301" class="node-kicker">HEURISTICS</text>
+                <text x="385" y="322" class="node-title">Security Analyzer</text>
+                <text x="385" y="341" class="node-sub">Sender &middot; Brand &middot; URLs</text>
+              </g>
+              <g class="arch-node" tabindex="0" role="button" data-node="out3" aria-label="Inspect Heuristic Indicators Output node">
+                <rect x="560" y="275" width="170" height="80" rx="10" />
+                <text x="645" y="301" class="node-kicker">SECTION 3</text>
+                <text x="645" y="322" class="node-title">Risk Indicators</text>
+                <text x="645" y="341" class="node-sub">Offline Warnings</text>
+              </g>
+
+              <!-- Output UI -->
+              <g class="arch-node" tabindex="0" role="button" data-node="interfaces" aria-label="Inspect CLI and Streamlit UI node">
+                <rect x="790" y="145" width="112" height="100" rx="10" />
+                <text x="846" y="177" class="node-kicker">OUTPUT</text>
+                <text x="846" y="198" class="node-title">CLI &amp; UI</text>
+                <text x="846" y="218" class="node-sub">Fault-Isolated</text>
+              </g>
+            </svg>
+          </div>
+
+          <aside class="card arch-inspector" id="arch-inspector" aria-live="polite">
+            <div class="inspector-head">
+              <span class="pill pill-accent" id="inspector-badge">MODEL 2</span>
+              <code class="inspector-file" id="inspector-file">src/phishing_inference.py</code>
+            </div>
+            <h3 id="inspector-title">MeAJOR Phishing/Malicious-Email Detector</h3>
+            <p id="inspector-desc">
+              Loads the validated joblib artifact read-only, reuses
+              <code>normalize_email_text(subject, body)</code> (excluding sender to match TREC5
+              training), extracts the class-1 score, and applies the locked TREC6 validation
+              threshold (<code>0.6353</code>).
+            </p>
+            <div class="inspector-meta" id="inspector-meta">
+              <div><span>Entry Function</span><code>predict_phishing(subject, body)</code></div>
+              <div><span>Score Type</span><code>Uncalibrated classifier score</code></div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Editable Mermaid Source View -->
+        <div class="arch-editor-panel card" id="arch-editor-view" hidden>
+          <div class="editor-header">
+            <div>
+              <h3>Editable Mermaid Architecture Source</h3>
+              <p>Edit the blueprint below, copy it for documentation, or reset to the verified project diagram.</p>
+            </div>
+            <div class="editor-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="mermaid-reset">Reset</button>
+              <button type="button" class="btn btn-primary btn-sm" id="mermaid-copy">
+                <svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg>
+                <span>Copy Mermaid</span>
+              </button>
+            </div>
+          </div>
+          <label for="mermaid-textarea" class="sr-only">Editable Mermaid architecture diagram code</label>
+          <textarea id="mermaid-textarea" class="mermaid-textarea mono" rows="15" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actual Dashboard Screenshot Gallery -->
+    <section class="section section-alt" id="screenshots">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Live Interface Captures</span>
+          <h2>Actual Streamlit Dashboard Gallery</h2>
+          <p>
+            Real screenshots captured from <code>app/app.py</code> analyzing synthetic RFC 2606 /
+            RFC 5737 test emails. Click any capture to inspect at full resolution.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="card gallery-card">
+            <button
+              type="button"
+              class="gallery-trigger"
+              data-lightbox-index="0"
+              aria-label="Zoom screenshot: Dashboard Overview"
+            >
+              <img
+                src="screenshots/dashboard_overview.png"
+                alt="Streamlit dashboard landing view showing Model 1 SpamAssassin metrics, Model 2 MeAJOR TREC7 metrics, session scan counter, and email form"
+                loading="lazy"
+              />
+              <span class="gallery-overlay" aria-hidden="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
+                <span>Inspect Fullscreen</span>
+              </span>
+            </button>
+            <figcaption class="gallery-caption">
+              <h3>1. Landing View &amp; Dual-Model Sidebar</h3>
+              <p>
+                Displays verified Model 1 (F1 0.9744) and Model 2 (TREC7 F1 0.8330, PR-AUC 0.9384,
+                threshold 0.6353) metrics alongside the live session scan counter.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="card gallery-card">
+            <button
+              type="button"
+              class="gallery-trigger"
+              data-lightbox-index="1"
+              aria-label="Zoom screenshot: Independent ML Analysis Results"
+            >
+              <img
+                src="screenshots/suspicious_analysis.png"
+                alt="Independent Analysis Results showing Model 1 Spam-like at 72.41 percent and Model 2 Phishing/Malicious at 0.9710 against threshold 0.6353"
+                loading="lazy"
+              />
+              <span class="gallery-overlay" aria-hidden="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
+                <span>Inspect Fullscreen</span>
+              </span>
+            </button>
+            <figcaption class="gallery-caption">
+              <h3>2. Independent ML Classifications</h3>
+              <p>
+                Sample B scored separately by Model 1 (<code>72.41%</code> Spam-like) and Model 2
+                (<code>0.9710</code> Phishing / Malicious vs. threshold <code>0.6353</code>) with
+                matched text features and explicit uncalibrated disclaimer.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="card gallery-card">
+            <button
+              type="button"
+              class="gallery-trigger"
+              data-lightbox-index="2"
+              aria-label="Zoom screenshot: Heuristic Security Analysis and Scan History"
+            >
+              <img
+                src="screenshots/security_analysis.png"
+                alt="Heuristic Security Analysis showing 4 total warnings including SBI brand impersonation, IP-based URL, suspicious keywords, insecure HTTP, and Recent Scan History"
+                loading="lazy"
+              />
+              <span class="gallery-overlay" aria-hidden="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
+                <span>Inspect Fullscreen</span>
+              </span>
+            </button>
+            <figcaption class="gallery-caption">
+              <h3>3. Heuristic Security &amp; Scan History</h3>
+              <p>
+                Surfaces 4 independent warnings &mdash; SBI brand impersonation plus IP-based URL,
+                suspicious keywords, and insecure HTTP &mdash; recorded in Recent Scan History.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Model Performance Section -->
+    <section class="section" id="performance">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Verified Evaluation</span>
+          <h2>Model Performance Reports</h2>
+          <p>
+            All metrics below come directly from <code>reports/model_metrics.json</code> and
+            <code>reports/phishing/phishing_model_metrics.json</code>. Model 1 and Model 2 are
+            evaluated independently on separate corpora.
+          </p>
+        </div>
+
+        <div class="perf-tabs" role="tablist" aria-label="Model evaluation tabs">
+          <button
+            type="button"
+            class="seg-btn is-active"
+            role="tab"
+            aria-selected="true"
+            data-perf-tab="model2"
+          >
+            Model 2 &mdash; MeAJOR (TREC7 Unseen Test)
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            role="tab"
+            aria-selected="false"
+            data-perf-tab="model1"
+          >
+            Model 1 &mdash; SpamAssassin (Held-Out Test)
+          </button>
+        </div>
+
+        <!-- Model 2 Performance Panel -->
+        <div class="perf-panel" id="perf-model2">
+          <div class="perf-layout">
+            <div class="card perf-bars-card">
+              <div class="perf-card-head">
+                <div>
+                  <h3>MeAJOR TF-IDF + Logistic Regression</h3>
+                  <p>Trained on TREC5 (46,640) &middot; Threshold locked on TREC6 (0.6353) &middot; Tested on TREC7 (43,204)</p>
+                </div>
+                <span class="pill pill-accent mono">Threshold 0.6353</span>
+              </div>
+
+              <div class="metric-bars">
+                <div class="metric-row">
+                  <div class="metric-label"><span>PR-AUC (Average Precision)</span><strong class="mono">0.9384</strong></div>
+                  <div class="bar-track"><div class="bar-fill bar-fill-accent" style="width: 93.84%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>ROC-AUC</span><strong class="mono">0.9173</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 91.73%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>Precision (Phishing / Malicious)</span><strong class="mono">0.8860</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 88.6%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>F1-Score (Locked Threshold)</span><strong class="mono">0.8330</strong></div>
+                  <div class="bar-track"><div class="bar-fill bar-fill-accent" style="width: 83.3%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>Accuracy</span><strong class="mono">0.8258</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 82.58%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>Recall (Phishing / Malicious)</span><strong class="mono">0.7860</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 78.6%"></div></div>
+                </div>
+              </div>
+
+              <div class="sensitivity-box">
+                <span class="sensitivity-label">Near-Duplicate Sensitivity Check</span>
+                <p>
+                  Excluding all <strong class="mono">161</strong> flagged cross-partition
+                  near-duplicate rows in TREC7 (<span class="mono">43,043</span> remaining) yields
+                  F1 <strong class="mono">0.8326</strong> (<span class="mono">&Delta;F1 = -0.0004</span>)
+                  and PR-AUC <strong class="mono">0.9380</strong> &mdash; confirming negligible
+                  leakage impact.
+                </p>
+              </div>
+            </div>
+
+            <div class="card cm-card">
+              <h3>TREC7 Confusion Matrix</h3>
+              <p class="cm-sub">43,204 unseen emails evaluated at threshold 0.6353</p>
+              <div class="cm-grid" role="table" aria-label="TREC7 confusion matrix">
+                <div class="cm-corner"></div>
+                <div class="cm-col-head">Pred: Benign</div>
+                <div class="cm-col-head">Pred: Malicious</div>
+
+                <div class="cm-row-head">Actual: Benign</div>
+                <div class="cm-cell cm-good">
+                  <strong class="mono">16,912</strong>
+                  <span>True Negative</span>
+                </div>
+                <div class="cm-cell cm-warn">
+                  <strong class="mono">2,415</strong>
+                  <span>False Positive</span>
+                </div>
+
+                <div class="cm-row-head">Actual: Malicious</div>
+                <div class="cm-cell cm-warn">
+                  <strong class="mono">5,109</strong>
+                  <span>False Negative</span>
+                </div>
+                <div class="cm-cell cm-good">
+                  <strong class="mono">18,768</strong>
+                  <span>True Positive</span>
+                </div>
+              </div>
+
+              <div class="val-summary">
+                <div class="val-row">
+                  <span>TREC6 Validation F1 (at 0.6353)</span>
+                  <strong class="mono">0.8641</strong>
+                </div>
+                <div class="val-row">
+                  <span>TREC6 Validation ROC-AUC</span>
+                  <strong class="mono">0.9658</strong>
+                </div>
+                <div class="val-row">
+                  <span>TREC6 Validation PR-AUC</span>
+                  <strong class="mono">0.9238</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model 1 Performance Panel -->
+        <div class="perf-panel" id="perf-model1" hidden>
+          <div class="perf-layout">
+            <div class="card perf-bars-card">
+              <div class="perf-card-head">
+                <div>
+                  <h3>SpamAssassin TF-IDF + Logistic Regression</h3>
+                  <p>Stratified 80/20 split (2,400 train / 600 test) &middot; Selected over Multinomial Naive Bayes</p>
+                </div>
+                <span class="pill pill-accent">Selected Best</span>
+              </div>
+
+              <div class="metric-bars">
+                <div class="metric-row">
+                  <div class="metric-label"><span>Precision (Spam)</span><strong class="mono">1.0000</strong></div>
+                  <div class="bar-track"><div class="bar-fill bar-fill-accent" style="width: 100%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>Accuracy</span><strong class="mono">0.9917</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 99.17%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>F1-Score (Logistic Regression)</span><strong class="mono">0.9744</strong></div>
+                  <div class="bar-track"><div class="bar-fill bar-fill-accent" style="width: 97.44%"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label"><span>Recall (Spam)</span><strong class="mono">0.9500</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 95%"></div></div>
+                </div>
+              </div>
+
+              <div class="sensitivity-box">
+                <span class="sensitivity-label">Baseline Comparison &mdash; Multinomial Naive Bayes</span>
+                <p>
+                  MultinomialNB achieved Accuracy <strong class="mono">0.9717</strong>, Precision
+                  <strong class="mono">1.0000</strong>, Recall <strong class="mono">0.8300</strong>,
+                  and F1 <strong class="mono">0.9071</strong> (17 false negatives vs. 5 for Logistic
+                  Regression).
+                </p>
+              </div>
+            </div>
+
+            <div class="card cm-card">
+              <h3>SpamAssassin Confusion Matrix</h3>
+              <p class="cm-sub">600 held-out test emails (500 legitimate, 100 spam)</p>
+              <div class="cm-grid" role="table" aria-label="SpamAssassin confusion matrix">
+                <div class="cm-corner"></div>
+                <div class="cm-col-head">Pred: Legitimate</div>
+                <div class="cm-col-head">Pred: Spam</div>
+
+                <div class="cm-row-head">Actual: Legitimate</div>
+                <div class="cm-cell cm-good">
+                  <strong class="mono">500</strong>
+                  <span>True Negative</span>
+                </div>
+                <div class="cm-cell cm-neutral">
+                  <strong class="mono">0</strong>
+                  <span>False Positive</span>
+                </div>
+
+                <div class="cm-row-head">Actual: Spam</div>
+                <div class="cm-cell cm-warn">
+                  <strong class="mono">5</strong>
+                  <span>False Negative</span>
+                </div>
+                <div class="cm-cell cm-good">
+                  <strong class="mono">95</strong>
+                  <span>True Positive</span>
+                </div>
+              </div>
+
+              <div class="val-summary">
+                <div class="val-row">
+                  <span>TF-IDF Max Features</span>
+                  <strong class="mono">30,000 (1&ndash;2 n-grams)</strong>
+                </div>
+                <div class="val-row">
+                  <span>English Stop-Word Removal</span>
+                  <strong class="mono">Disabled</strong>
+                </div>
+                <div class="val-row">
+                  <span>Class Weighting</span>
+                  <strong class="mono">Balanced</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="section section-alt" id="tech-stack">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Technology Stack</span>
+          <h2>Lean, Reproducible Open-Source Foundation</h2>
+          <p>
+            Nine audited Python packages in <code>requirements.txt</code> &mdash; zero heavy
+            external services or proprietary cloud APIs required for local execution.
+          </p>
+        </div>
+
+        <div class="stack-grid">
+          <div class="card stack-card">
+            <h3>Machine Learning</h3>
+            <ul class="stack-tags">
+              <li><code>Python 3.10+</code></li>
+              <li><code>scikit-learn</code></li>
+              <li><code>numpy</code></li>
+              <li><code>joblib</code></li>
+            </ul>
+          </div>
+          <div class="card stack-card">
+            <h3>Data &amp; Governance</h3>
+            <ul class="stack-tags">
+              <li><code>pandas</code></li>
+              <li><code>pyarrow</code></li>
+              <li><code>datasets</code></li>
+              <li><code>matplotlib</code></li>
+            </ul>
+          </div>
+          <div class="card stack-card">
+            <h3>Application Interfaces</h3>
+            <ul class="stack-tags">
+              <li><code>Streamlit</code></li>
+              <li><code>Interactive CLI</code></li>
+              <li><code>email.utils</code></li>
+              <li><code>urllib.parse</code></li>
+            </ul>
+          </div>
+          <div class="card stack-card">
+            <h3>Quality Assurance</h3>
+            <ul class="stack-tags">
+              <li><code>pytest (24/24)</code></li>
+              <li><code>Streamlit AppTest</code></li>
+              <li><code>Fault Isolation</code></li>
+              <li><code>Offline Tests</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentation & Quickstart -->
+    <section class="section" id="documentation">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Documentation</span>
+          <h2>Local Setup, CLI &amp; Reproducibility</h2>
+          <p>
+            Run the application locally on Ubuntu/Linux. Trained <code>.joblib</code> models and
+            raw corpora are excluded from Git and reproduced cleanly via the provided scripts.
+          </p>
+        </div>
+
+        <div class="docs-grid">
+          <div class="card code-card">
+            <div class="code-card-head">
+              <div class="code-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-terminal" /></svg>
+                <span>1. Clone &amp; Install Dependencies</span>
+              </div>
+              <button type="button" class="copy-btn" data-copy-target="cmd-setup" aria-label="Copy setup commands">
+                <svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre id="cmd-setup" class="mono"><code>git clone https://github.com/devinkumar2007-create/ai-phishing-email-detection.git
+cd ai-phishing-email-detection
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt</code></pre>
+          </div>
+
+          <div class="card code-card">
+            <div class="code-card-head">
+              <div class="code-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-dashboard" /></svg>
+                <span>2. Launch CLI, Dashboard &amp; Tests</span>
+              </div>
+              <button type="button" class="copy-btn" data-copy-target="cmd-run" aria-label="Copy run commands">
+                <svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre id="cmd-run" class="mono"><code># Interactive CLI email analyzer (type END to finish body)
+python3 src/analyze_email.py
+
+# Streamlit web dashboard (http://localhost:8501)
+streamlit run app/app.py
+
+# Complete offline regression suite (24 tests)
+python -m pytest tests/ -v</code></pre>
+          </div>
+        </div>
+
+        <!-- Expandable Documentation Accordions -->
+        <div class="accordion-list" aria-label="Additional technical documentation">
+          <div class="card accordion-item">
+            <button
+              type="button"
+              class="accordion-trigger"
+              aria-expanded="false"
+              aria-controls="acc-repro"
+            >
+              <span class="accordion-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-docs" /></svg>
+                <span>Reproducing Both Datasets &amp; Models from Scratch</span>
+              </span>
+              <svg class="icon accordion-chevron" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </button>
+            <div class="accordion-panel" id="acc-repro">
+              <div class="accordion-inner">
+                <p>
+                  Model 1 (SpamAssassin) and Model 2 (MeAJOR) are reproducible end-to-end with
+                  separate scripts:
+                </p>
+                <pre class="mono"><code># Model 1: SpamAssassin (3,000 parsed emails)
+python3 src/download_dataset.py
+python3 src/preprocess.py
+python3 src/train_model.py
+
+# Model 2: MeAJOR (104,529 cleaned TREC5/6/7 emails)
+python3 src/download_phishing_dataset.py
+python3 src/audit_phishing_dataset.py
+python3 src/split_phishing_dataset.py
+python3 src/prepare_phishing_text.py
+python3 src/train_phishing_model.py</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="card accordion-item">
+            <button
+              type="button"
+              class="accordion-trigger"
+              aria-expanded="false"
+              aria-controls="acc-limits"
+            >
+              <span class="accordion-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-phishing" /></svg>
+                <span>Known Limitations &amp; Corpus Provenance</span>
+              </span>
+              <svg class="icon accordion-chevron" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </button>
+            <div class="accordion-panel" id="acc-limits">
+              <div class="accordion-inner">
+                <ul class="plain-list">
+                  <li><strong>Historical Corpus Scope:</strong> The published MeAJOR release consists of TREC 2005&ndash;2007 corpora where class 1 includes broader spam/scam alongside phishing.</li>
+                  <li><strong>Uncalibrated Scores:</strong> Raw logistic regression scores from Model 1 and Model 2 are not calibrated real-world phishing probabilities and are never merged.</li>
+                  <li><strong>Configurable Brand Scope:</strong> <code>data/config/trusted_brands.json</code> currently ships with SBI as a reference brand checking the sender display name.</li>
+                  <li><strong>Offline Static Boundaries:</strong> Does not perform live SPF/DKIM/DMARC DNS lookups or inspect email attachments.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card accordion-item">
+            <button
+              type="button"
+              class="accordion-trigger"
+              aria-expanded="false"
+              aria-controls="acc-ethics"
+            >
+              <span class="accordion-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-security" /></svg>
+                <span>Ethical Use &amp; Offline Security Guarantee</span>
+              </span>
+              <svg class="icon accordion-chevron" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </button>
+            <div class="accordion-panel" id="acc-ethics">
+              <div class="accordion-inner">
+                <p>
+                  Built strictly for educational research and defensive email triage prototyping.
+                  The URL analyzer inspects link strings purely as static text and
+                  <strong>never opens, resolves, or follows URLs</strong>. Predictions and
+                  heuristic indicators are decision-support signals, not standalone production
+                  security guarantees.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub CTA Section -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="cta-banner card">
+          <div class="cta-content">
+            <span class="section-tag">Open-Source Portfolio</span>
+            <h2>Inspect the Source, Reports &amp; Full Test Suite</h2>
+            <p>
+              Explore every preprocessing script, leakage audit, evaluation report, CLI module,
+              Streamlit dashboard, and 24-test pytest suite on GitHub under the MIT License.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a
+              href="https://github.com/devinkumar2007-create/ai-phishing-email-detection"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-github" /></svg>
+              <span>View on GitHub</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right" /></svg>
+            </a>
+            <a
+              href="https://github.com/devinkumar2007-create/ai-phishing-email-detection/blob/main/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-docs" /></svg>
+              <span>Read Full README</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Professional Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg class="icon icon-accent" aria-hidden="true"><use href="#icon-shield" /></svg>
+          </span>
+          <span class="brand-name">AI Phishing Detection</span>
+        </div>
+        <p>
+          Offline dual-model email security system built with Python, scikit-learn, and Streamlit.
+          Designed for transparent, leakage-audited cybersecurity triage.
+        </p>
+        <p class="footer-meta">&copy; 2026 Devin Kumar &middot; Released under the MIT License.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Sections</h4>
+        <ul>
+          <li><a href="#overview">Product Overview</a></li>
+          <li><a href="#features">Core Capabilities</a></li>
+          <li><a href="#architecture">System Architecture</a></li>
+          <li><a href="#screenshots">Dashboard Gallery</a></li>
+          <li><a href="#performance">Verified Metrics</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Repository</h4>
+        <ul>
+          <li>
+            <a href="https://github.com/devinkumar2007-create/ai-phishing-email-detection" target="_blank" rel="noopener noreferrer">
+              GitHub Repository
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-external" /></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/devinkumar2007-create/ai-phishing-email-detection/blob/main/README.md" target="_blank" rel="noopener noreferrer">
+              Documentation (README)
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-external" /></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/devinkumar2007-create/ai-phishing-email-detection/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+              MIT License
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-external" /></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/devinkumar2007-create/ai-phishing-email-detection/tree/main/tests" target="_blank" rel="noopener noreferrer">
+              Test Suite (24 Tests)
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#icon-external" /></svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    hidden
+  >
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <div>
+          <h3 id="lightbox-title">Dashboard Screenshot</h3>
+          <p id="lightbox-caption"></p>
+        </div>
+        <div class="lightbox-controls">
+          <button type="button" class="icon-btn" id="lightbox-prev" aria-label="Previous screenshot">
+            <svg class="icon icon-rot-left" aria-hidden="true"><use href="#icon-arrow-right" /></svg>
+          </button>
+          <span class="mono lightbox-counter" id="lightbox-counter">1 / 3</span>
+          <button type="button" class="icon-btn" id="lightbox-next" aria-label="Next screenshot">
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="lightbox-close" aria-label="Close lightbox">
+            <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button
+    type="button"
+    class="back-to-top"
+    id="back-to-top"
+    aria-label="Back to top"
+  >
+    <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
+  </button>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
