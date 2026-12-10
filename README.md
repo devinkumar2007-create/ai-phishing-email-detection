@@ -228,6 +228,11 @@ Heuristic checks (`src/security_analyzer.py` and `src/brand_detector.py`) operat
 AI_Phishing_Detection/
 ├── app/
 │   └── app.py                                      # Streamlit dashboard (3 independent panels + scan history)
+├── docs/
+│   └── screenshots/
+│       ├── dashboard_overview.png                  # Streamlit landing view & sidebar metrics
+│       ├── suspicious_analysis.png                 # Dual-model ML results (Model 1 + Model 2)
+│       └── security_analysis.png                   # Heuristic sender, brand & URL warnings + scan history
 ├── data/
 │   ├── config/
 │   │   └── trusted_brands.json                     # Configurable brand aliases & trusted domains
@@ -446,6 +451,17 @@ streamlit run app/app.py --server.port 8502
   2. `2. Phishing/Malicious-Email Model (MeAJOR — Model 2)` (with classification, uncalibrated score, saved threshold, matched top terms, and disclaimer)
   3. `3. Security Analysis (Heuristic Analysis)` (total warnings, Sender Analysis, Brand Impersonation Analysis, and URL Security Analysis)
 - **Recent Scan History:** Records each analyzed email during the session with separate columns for Model 1, Model 2, indicator risk, and warning count.
+
+### Dashboard Preview
+
+#### Landing View & Dual-Model Sidebar Metrics
+![Streamlit Dashboard Overview](docs/screenshots/dashboard_overview.png)
+
+#### Independent ML Results (Model 1: SpamAssassin & Model 2: MeAJOR)
+![Dual-Model Suspicious Email Analysis](docs/screenshots/suspicious_analysis.png)
+
+#### Heuristic Security Analysis (Sender, Brand Impersonation, URL Warnings & Scan History)
+![Heuristic Security Analysis and Scan History](docs/screenshots/security_analysis.png)
 
 ---
 
