@@ -1,0 +1,19 @@
+{
+    "brands": {
+        "SBI": {
+            "aliases": [
+                "SBI",
+                "State Bank of India"
+            ],
+            "trusted_domains": [
+                "onlinesbi.sbi",
+                "bank.sbi",
+                "sbi.bank.in",
+                "corp.sbi.bank.in",
+                "retail.onlinesbi.sbi",
+                "onlinesbi.sbi.bank.in"
+            ]
+        }
+    }
+}
+

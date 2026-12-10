@@ -1,0 +1,293 @@
+{
+  "model_name": "TF-IDF + Logistic Regression (MeAJOR Phishing Baseline)",
+  "model_path": "models/phishing/phishing_tfidf_logistic.joblib",
+  "confusion_matrix_plot": "reports/phishing/phishing_test_confusion_matrix.png",
+  "random_state": 42,
+  "label_mapping": {
+    "0": "benign",
+    "1": "phishing_or_malicious"
+  },
+  "splits": {
+    "train": {
+      "source": "trec5",
+      "rows": 46640
+    },
+    "validation": {
+      "source": "trec6",
+      "rows": 14685
+    },
+    "test": {
+      "source": "trec7",
+      "rows": 43204
+    }
+  },
+  "vectorizer_config": {
+    "lowercase": true,
+    "max_features": 50000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 3,
+    "sublinear_tf": true,
+    "vocabulary_size": 50000
+  },
+  "classifier_config": {
+    "algorithm": "LogisticRegression",
+    "C": 1.0,
+    "class_weight": "balanced",
+    "max_iter": 1000
+  },
+  "selected_threshold": 0.6353,
+  "validation_metrics_default_0_5": {
+    "threshold": 0.5,
+    "samples": 14685,
+    "accuracy": 0.9185,
+    "precision": 0.783,
+    "recall": 0.9106,
+    "f1_score": 0.842,
+    "pr_auc": 0.9238,
+    "roc_auc": 0.9658,
+    "confusion_matrix": [
+      [
+        10298,
+        884
+      ],
+      [
+        313,
+        3190
+      ]
+    ],
+    "true_negatives": 10298,
+    "false_positives": 884,
+    "false_negatives": 313,
+    "true_positives": 3190
+  },
+  "validation_metrics_selected_threshold": {
+    "threshold": 0.6353,
+    "samples": 14685,
+    "accuracy": 0.9366,
+    "precision": 0.8843,
+    "recall": 0.8447,
+    "f1_score": 0.8641,
+    "pr_auc": 0.9238,
+    "roc_auc": 0.9658,
+    "confusion_matrix": [
+      [
+        10795,
+        387
+      ],
+      [
+        544,
+        2959
+      ]
+    ],
+    "true_negatives": 10795,
+    "false_positives": 387,
+    "false_negatives": 544,
+    "true_positives": 2959
+  },
+  "test_metrics_default_0_5": {
+    "threshold": 0.5,
+    "samples": 43204,
+    "accuracy": 0.8274,
+    "precision": 0.8183,
+    "recall": 0.8839,
+    "f1_score": 0.8499,
+    "pr_auc": 0.9384,
+    "roc_auc": 0.9173,
+    "confusion_matrix": [
+      [
+        14642,
+        4685
+      ],
+      [
+        2771,
+        21106
+      ]
+    ],
+    "true_negatives": 14642,
+    "false_positives": 4685,
+    "false_negatives": 2771,
+    "true_positives": 21106
+  },
+  "test_metrics_selected_threshold": {
+    "threshold": 0.6353,
+    "samples": 43204,
+    "accuracy": 0.8258,
+    "precision": 0.886,
+    "recall": 0.786,
+    "f1_score": 0.833,
+    "pr_auc": 0.9384,
+    "roc_auc": 0.9173,
+    "confusion_matrix": [
+      [
+        16912,
+        2415
+      ],
+      [
+        5109,
+        18768
+      ]
+    ],
+    "true_negatives": 16912,
+    "false_positives": 2415,
+    "false_negatives": 5109,
+    "true_positives": 18768
+  },
+  "test_metrics_excluding_flagged_near_duplicates": {
+    "threshold": 0.6353,
+    "samples": 43043,
+    "accuracy": 0.8259,
+    "precision": 0.8854,
+    "recall": 0.7859,
+    "f1_score": 0.8326,
+    "pr_auc": 0.938,
+    "roc_auc": 0.9171,
+    "confusion_matrix": [
+      [
+        16907,
+        2414
+      ],
+      [
+        5080,
+        18642
+      ]
+    ],
+    "true_negatives": 16907,
+    "false_positives": 2414,
+    "false_negatives": 5080,
+    "true_positives": 18642,
+    "excluded_flagged_test_rows": 161
+  },
+  "top_positive_features": [
+    {
+      "feature": "urltoken",
+      "weight": 10.2681
+    },
+    {
+      "feature": "email_separator",
+      "weight": 6.5551
+    },
+    {
+      "feature": "ae",
+      "weight": 5.2759
+    },
+    {
+      "feature": "software",
+      "weight": 4.8642
+    },
+    {
+      "feature": "our",
+      "weight": 4.7333
+    },
+    {
+      "feature": "quality",
+      "weight": 4.0289
+    },
+    {
+      "feature": "\u00eb\u00e3\u00e2",
+      "weight": 3.8772
+    },
+    {
+      "feature": "more",
+      "weight": 3.6861
+    },
+    {
+      "feature": "save",
+      "weight": 3.63
+    },
+    {
+      "feature": "mobile email",
+      "weight": 3.5807
+    },
+    {
+      "feature": "hello",
+      "weight": 3.5246
+    },
+    {
+      "feature": "site",
+      "weight": 3.4913
+    },
+    {
+      "feature": "best",
+      "weight": 3.4721
+    },
+    {
+      "feature": "phone mobile",
+      "weight": 3.3758
+    },
+    {
+      "feature": "only",
+      "weight": 3.2905
+    }
+  ],
+  "top_negative_features": [
+    {
+      "feature": "fw",
+      "weight": -10.1434
+    },
+    {
+      "feature": "thanks",
+      "weight": -8.1786
+    },
+    {
+      "feature": "attached",
+      "weight": -5.6765
+    },
+    {
+      "feature": "the",
+      "weight": -5.5131
+    },
+    {
+      "feature": "fax",
+      "weight": -5.1973
+    },
+    {
+      "feature": "meeting",
+      "weight": -4.5695
+    },
+    {
+      "feature": "re",
+      "weight": -4.5676
+    },
+    {
+      "feature": "gas",
+      "weight": -4.4087
+    },
+    {
+      "feature": "for",
+      "weight": -3.9386
+    },
+    {
+      "feature": "at",
+      "weight": -3.8048
+    },
+    {
+      "feature": "will",
+      "weight": -3.756
+    },
+    {
+      "feature": "to",
+      "weight": -3.7044
+    },
+    {
+      "feature": "call",
+      "weight": -3.5836
+    },
+    {
+      "feature": "at urltoken",
+      "weight": -3.5606
+    },
+    {
+      "feature": "please",
+      "weight": -3.4748
+    }
+  ],
+  "limitations": [
+    "Published MeAJOR Hugging Face release contains historical TREC 2005/2006/2007 corpora (trec5, trec6, trec7), where label 1 includes broader malicious/spam emails alongside phishing.",
+    "Validation threshold was selected strictly on TREC6 (validation) before evaluating TREC7 (test).",
+    "TREC7 test partition contains flagged cross-partition near-duplicate matches (~0.24% vs train, ~0.22% vs validation); both full and filtered test metrics are reported transparently.",
+    "Historical 2005-2007 corpus language does not guarantee equivalent recall on modern targeted spear-phishing without additional modern phishing data and complementary URL/sender/brand checks."
+  ]
+}

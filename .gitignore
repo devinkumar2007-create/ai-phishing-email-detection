@@ -1,0 +1,41 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Raw and processed datasets (large / third-party licensed; reproduce via src/ scripts)
+# Note: data/config/ is intentionally preserved for trusted brand configuration.
+data/raw/
+data/processed/
+*.tar.bz2
+*.parquet
+
+# Trained ML model artifacts (kept locally; reproduce via src/train_model.py & src/train_phishing_model.py)
+*.joblib
+
+# Logs, temporary files, and editor/OS artifacts
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
