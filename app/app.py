@@ -33,6 +33,123 @@ st.set_page_config(
     layout="wide",
 )
 
+# --------------------------------------------------
+# ENTERPRISE DARK-CHARCOAL & EMERALD ACCENT STYLING
+# --------------------------------------------------
+st.markdown(
+    """
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+      html, body, [class*="css"] {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      /* Main & Sidebar surfaces */
+      .stApp {
+        background-color: #080D0B;
+        color: #F3F7F4;
+      }
+
+      section[data-testid="stSidebar"] {
+        background-color: #101713;
+        border-right: 1px solid #26362C;
+      }
+
+      /* Headings */
+      h1, h2, h3 {
+        color: #F3F7F4 !important;
+        letter-spacing: -0.02em;
+      }
+
+      /* Inputs & Textareas */
+      .stTextInput > div > div > input,
+      .stTextArea > div > div > textarea {
+        background-color: #141E18 !important;
+        color: #F3F7F4 !important;
+        border: 1px solid #26362C !important;
+        border-radius: 8px !important;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .stTextInput > div > div > input:focus,
+      .stTextArea > div > div > textarea:focus {
+        border-color: #16A36A !important;
+        box-shadow: 0 0 0 1px rgba(22, 163, 106, 0.35) !important;
+      }
+
+      /* Primary Analyze Button */
+      .stButton > button[kind="primary"] {
+        background-color: #16A36A !important;
+        color: #06130D !important;
+        border: 1px solid rgba(53, 201, 138, 0.4) !important;
+        border-radius: 7px !important;
+        font-weight: 600 !important;
+        padding: 0.55rem 1.25rem !important;
+        transition: background-color 180ms ease, transform 120ms ease, box-shadow 180ms ease !important;
+      }
+
+      .stButton > button[kind="primary"]:hover {
+        background-color: #1BB677 !important;
+        box-shadow: 0 4px 16px rgba(22, 163, 106, 0.25) !important;
+      }
+
+      .stButton > button[kind="primary"]:active {
+        transform: translateY(1px) scale(0.985) !important;
+      }
+
+      /* Metric Cards */
+      div[data-testid="stMetric"] {
+        background-color: #141E18;
+        border: 1px solid #26362C;
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+
+      div[data-testid="stMetricValue"] {
+        font-family: "JetBrains Mono", monospace !important;
+        color: #F3F7F4 !important;
+      }
+
+      section[data-testid="stSidebar"] div[data-testid="stMetric"] {
+        padding: 10px 10px !important;
+      }
+
+      section[data-testid="stSidebar"] div[data-testid="stMetricValue"] {
+        font-size: 1.15rem !important;
+      }
+
+      div[data-testid="stMetricLabel"] {
+        color: #A5B2A9 !important;
+      }
+
+      /* Progress Bar */
+      div[data-testid="stProgress"] > div > div > div > div {
+        background-color: #16A36A !important;
+      }
+
+      /* Alert / Info Banners */
+      div[data-testid="stAlert"] {
+        background-color: #141E18 !important;
+        border: 1px solid #26362C !important;
+        border-radius: 8px !important;
+      }
+
+      /* Expanders & Dividers */
+      details[data-testid="stExpander"] {
+        background-color: #141E18 !important;
+        border: 1px solid #26362C !important;
+        border-radius: 10px !important;
+      }
+
+      hr {
+        border-color: #26362C !important;
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 # --------------------------------------------------
 # LOAD MACHINE LEARNING MODEL & METRICS
