@@ -1031,152 +1031,25 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Interactive Architecture Inspector
-     ------------------------------------------------------------------------ */
-  const ARCH_INFO = {
-    input: {
-      badge: "INPUT",
-      scope: "Subject · Sender · Body",
-      title: "Structured Email Ingestion",
-      desc: "Captures email subject, sender address, and body text locally in the Streamlit dashboard or interactive CLI. Empty inputs short-circuit safely before model scoring.",
-      facts: [
-        ["Execution Mode", "100% local & offline"],
-        ["Outbound Requests", "None"],
-      ],
-    },
-    model1: {
-      badge: "MODEL 1",
-      scope: "SpamAssassin Corpus",
-      title: "SpamAssassin TF-IDF + Logistic Regression",
-      desc: "Trained on 3,000 parsed Apache SpamAssassin emails with stop-word removal disabled to preserve negation cues. Selected over Multinomial Naive Bayes.",
-      facts: [
-        ["Held-Out Test F1", "0.9744 (600 emails)"],
-        ["False Positives", "0"],
-      ],
-    },
-    out1: {
-      badge: "SIGNAL 1",
-      scope: "Independent Panel",
-      title: "General Spam Signal",
-      desc: "Reports Legitimate-like vs. Spam-like classification alongside Model 1's raw spam-trained score, kept strictly separate from Model 2.",
-      facts: [
-        ["Calibration", "Uncalibrated raw score"],
-        ["Blended With Model 2", "Never"],
-      ],
-    },
-    model2: {
-      badge: "MODEL 2",
-      scope: "Subject + Body Only",
-      title: "MeAJOR Phishing/Malicious Detector",
-      desc: "Applies placeholder-aware text normalization and evaluates the email with a TF-IDF + Logistic Regression classifier trained on TREC5 using the locked 0.6353 validation threshold from TREC6.",
-      facts: [
-        ["Score Interpretation", "Uncalibrated output"],
-        ["Merged With Model 1", "Never"],
-      ],
-    },
-    out2: {
-      badge: "SIGNAL 2",
-      scope: "Locked TREC6 Threshold",
-      title: "Phishing / Malicious Classification",
-      desc: "Classifies Benign vs. Phishing / Malicious at threshold 0.6353 and highlights top matched TF-IDF text features. Explicitly notes MeAJOR includes general spam/scam alongside phishing.",
-      facts: [
-        ["Unseen TREC7 PR-AUC", "0.9384 (43,204 emails)"],
-        ["Near-Dup Sensitivity", "0.8326 F1 (-0.0004)"],
-      ],
-    },
-    security: {
-      badge: "HEURISTICS",
-      scope: "Deterministic Static Rules",
-      title: "Offline Security Analyzer",
-      desc: "Examines RFC 2822 sender headers, configurable brand-to-domain allowlists (SBI reference configuration), and URL syntax for IP hosts, shorteners, Punycode, keywords, and insecure HTTP.",
-      facts: [
-        ["URL Network Access", "0 calls (text-only)"],
-        ["Brand Matching", "Exact & subdomain allowlist"],
-      ],
-    },
-    out3: {
-      badge: "SIGNAL 3",
-      scope: "Explainable Triage",
-      title: "Actionable Risk Indicators",
-      desc: "Produces separate warning counts and human-readable explanations across sender anomalies, brand impersonation mismatches, and per-URL indicators.",
-      facts: [
-        ["Output Role", "Decision-support signals"],
-        ["Dependencies", "Independent of ML models"],
-      ],
-    },
-    ui: {
-      badge: "PRESENTATION",
-      scope: "Fault-Isolated Output",
-      title: "CLI & Streamlit Dashboard",
-      desc: "Displays Model 1, Model 2, and Heuristic Security Analysis in three separate sections with graceful error isolation and live session scan history in Streamlit.",
-      facts: [
-        ["Automated Tests", "24 / 24 passing"],
-        ["UI Coverage", "CLI + Streamlit AppTest"],
-      ],
-    },
-  };
-
-  function initArchitecture() {
-    const nodes = document.querySelectorAll(".arch-node");
-    const badge = document.getElementById("arch-badge");
-    const scope = document.getElementById("arch-scope");
-    const title = document.getElementById("arch-title");
-    const desc = document.getElementById("arch-desc");
-    const facts = document.getElementById("arch-facts");
-    if (!nodes.length || !badge) return;
-
-    function select(node) {
-      const info = ARCH_INFO[node.dataset.node];
-      if (!info) return;
-      nodes.forEach((n) => n.classList.remove("is-selected"));
-      node.classList.add("is-selected");
-      badge.textContent = info.badge;
-      scope.textContent = info.scope;
-      title.textContent = info.title;
-      desc.textContent = info.desc;
-      facts.innerHTML = "";
-      info.facts.forEach(([k, v]) => {
-        const row = document.createElement("div");
-        const s = document.createElement("span");
-        s.textContent = k;
-        const b = document.createElement("strong");
-        b.textContent = v;
-        row.append(s, b);
-        facts.appendChild(row);
-      });
-    }
-
-    nodes.forEach((n) => {
-      n.addEventListener("click", () => select(n));
-      n.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          select(n);
-        }
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     6. Interactive Dashboard Preview Switcher & Lightbox
+     5. Interactive Dashboard Preview Switcher & Lightbox
      ------------------------------------------------------------------------ */
   const SHOTS = [
     {
-      src: "screenshots/dashboard_overview.png",
+      src: "screenshots/dashboard_overview.webp",
       title: "1. Simple Email Input & Overview",
       caption:
         "Paste an email's subject, sender, and message into the clean local dashboard with live session scan tracking.",
       alt: "Local dashboard landing view showing model status sidebar and email check form",
     },
     {
-      src: "screenshots/suspicious_analysis.png",
+      src: "screenshots/suspicious_analysis.webp",
       title: "2. Dual AI Analysis Results",
       caption:
         "Displays separate Spam Filter (72.41%) and Phishing AI (0.9710 vs. 0.6353 limit) results with the risky phrases that triggered the alert.",
       alt: "Local dashboard showing separate Spam Filter and Phishing AI results",
     },
     {
-      src: "screenshots/security_analysis.png",
+      src: "screenshots/security_analysis.webp",
       title: "3. Brand, Link Warnings & Scan History",
       caption:
         "Flags fake SBI brand impersonation, raw IP links, suspicious keywords, and unencrypted HTTP alongside Recent Scan History.",
@@ -1287,31 +1160,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Model Performance Tabs
-     ------------------------------------------------------------------------ */
-  function initPerfTabs() {
-    const tabs = document.querySelectorAll("[data-perf-tab]");
-    const p2 = document.getElementById("perf-model2");
-    const p1 = document.getElementById("perf-model1");
-    if (!tabs.length || !p2 || !p1) return;
-
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const target = tab.dataset.perfTab;
-        tabs.forEach((t) => {
-          const hit = t === tab;
-          t.classList.toggle("is-active", hit);
-          t.setAttribute("aria-selected", String(hit));
-        });
-        triggerPop(tab);
-        p2.hidden = target !== "model2";
-        p1.hidden = target !== "model1";
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     8. Back to Top
+     6. Back to Top
      ------------------------------------------------------------------------ */
   function initBackToTop() {
     const btn = document.getElementById("back-to-top");
@@ -1333,9 +1182,7 @@
     initScrollReveal();
     initScrollSpy();
     initMobileDrawer();
-    initArchitecture();
     initPreviewAndLightbox();
-    initPerfTabs();
     initBackToTop();
   });
 })();

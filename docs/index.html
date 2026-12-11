@@ -3,19 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Phishing Email Detector — Interactive Email Safety Prototype</title>
+  <title>AI Phishing Email Detector | Free Email Safety Prototype</title>
   <meta
     name="description"
-    content="Check suspicious emails safely before you click. Dual AI spam and phishing detection combined with offline link, sender, and brand-impersonation checks."
+    content="Check suspicious emails safely before you click. Dual AI spam and phishing detection with offline link, sender, and brand-impersonation checks."
   />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Devin Kumar" />
+  <meta name="theme-color" content="#080D0B" />
+  <link rel="canonical" href="https://ai-phishing-email-detection.vercel.app/" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI Phishing Email Detector" />
+  <meta property="og:title" content="AI Phishing Email Detector | Check Suspicious Emails Safely" />
+  <meta
+    property="og:description"
+    content="Analyze suspicious emails locally with dual AI spam and phishing detection plus instant offline brand, sender, and link checks."
+  />
+  <meta property="og:url" content="https://ai-phishing-email-detection.vercel.app/" />
+  <meta property="og:image" content="https://ai-phishing-email-detection.vercel.app/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AI Phishing Email Detector interactive safety dashboard preview" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Phishing Email Detector | Check Suspicious Emails Safely" />
+  <meta
+    name="twitter:description"
+    content="Dual AI spam and phishing detection with offline link, sender, and brand-impersonation checks."
+  />
+  <meta name="twitter:image" content="https://ai-phishing-email-detection.vercel.app/og-preview.png" />
+
+  <!-- Icons & Web App Manifest -->
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- Fonts & Styles -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AI Phishing Email Detector",
+      "url": "https://ai-phishing-email-detection.vercel.app/",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Web",
+      "description": "Interactive offline email safety prototype combining dual AI spam and phishing detection with static sender, brand impersonation, and URL security checks.",
+      "author": {
+        "@type": "Person",
+        "name": "Devin Kumar"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -89,7 +145,7 @@
     <div class="container nav-inner">
       <a href="#top" class="brand" aria-label="AI Phishing Detection Home">
         <span class="brand-mark">
-          <img src="logo.svg" alt="" class="brand-logo" width="34" height="34" />
+          <img src="logo.svg" alt="AI Phishing Detection logo" class="brand-logo" width="34" height="34" />
         </span>
         <span class="brand-name">AI Phishing Detection</span>
       </a>
@@ -572,7 +628,11 @@
             >
               <img
                 id="preview-main-img"
-                src="screenshots/dashboard_overview.png"
+                src="screenshots/dashboard_overview.webp"
+                width="984"
+                height="580"
+                loading="lazy"
+                decoding="async"
                 alt="Local dashboard landing view showing model status sidebar and email check form"
               />
             </button>
@@ -587,7 +647,7 @@
               data-preview-index="0"
             >
               <div class="rail-thumb">
-                <img src="screenshots/dashboard_overview.png" alt="" loading="lazy" />
+                <img src="screenshots/dashboard_overview.webp" width="984" height="580" alt="Thumbnail of Simple Email Input dashboard view" loading="lazy" decoding="async" />
               </div>
               <div class="rail-copy">
                 <span class="rail-step mono">01</span>
@@ -604,7 +664,7 @@
               data-preview-index="1"
             >
               <div class="rail-thumb">
-                <img src="screenshots/suspicious_analysis.png" alt="" loading="lazy" />
+                <img src="screenshots/suspicious_analysis.webp" width="988" height="580" alt="Thumbnail of Dual AI Results dashboard view" loading="lazy" decoding="async" />
               </div>
               <div class="rail-copy">
                 <span class="rail-step mono">02</span>
@@ -621,7 +681,7 @@
               data-preview-index="2"
             >
               <div class="rail-thumb">
-                <img src="screenshots/security_analysis.png" alt="" loading="lazy" />
+                <img src="screenshots/security_analysis.webp" width="988" height="580" alt="Thumbnail of Brand, Link and Scan History dashboard view" loading="lazy" decoding="async" />
               </div>
               <div class="rail-copy">
                 <span class="rail-step mono">03</span>
@@ -641,7 +701,7 @@
       <div class="footer-left">
         <div class="brand">
           <span class="brand-mark">
-            <img src="logo.svg" alt="" class="brand-logo" width="32" height="32" />
+            <img src="logo.svg" alt="AI Phishing Detection emblem" class="brand-logo" width="32" height="32" />
           </span>
           <span class="brand-name">AI Phishing Detection</span>
         </div>
@@ -691,7 +751,15 @@
         </div>
       </div>
       <div class="lightbox-body">
-        <img id="lightbox-img" src="" alt="" />
+        <img
+          id="lightbox-img"
+          src="screenshots/dashboard_overview.webp"
+          width="984"
+          height="580"
+          loading="lazy"
+          decoding="async"
+          alt="Full-size preview of the AI Phishing Email Detection local dashboard"
+        />
       </div>
     </div>
   </div>
@@ -701,6 +769,6 @@
     <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up" /></svg>
   </button>
 
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
